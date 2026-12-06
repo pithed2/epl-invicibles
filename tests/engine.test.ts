@@ -58,10 +58,10 @@ describe("season simulation (Classic)", () => {
     expect(b).toEqual(a);
     expect(c.matches.map((m) => `${m.userGoals}-${m.oppGoals}`)).not.toEqual(a.matches.map((m) => `${m.userGoals}-${m.oppGoals}`));
   });
-  it("Arsenal 2003-04's own XI goes unbeaten in roughly 15-30% of runs", () => {
-    const rate = unbeatenRate("arsenal", 400);
-    expect(rate).toBeGreaterThan(0.12);
-    expect(rate).toBeLessThan(0.4);
+  it("Arsenal 2003-04's own XI goes unbeaten now and then, but rarely (luck 0.8: about 3%)", () => {
+    const rate = unbeatenRate("arsenal", 1000);
+    expect(rate).toBeGreaterThan(0.005);
+    expect(rate).toBeLessThan(0.08);
   });
   it("a mid-table XI never goes unbeaten", () => {
     expect(unbeatenRate(host.clubs[9].id, 200)).toBe(0);

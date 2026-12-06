@@ -101,8 +101,8 @@ function Setup(props: { formation: FormationId; setFormation: (f: FormationId) =
         <h1 className="font-display text-5xl font-bold uppercase leading-none tracking-wide sm:text-6xl">Draft an XI. Go 38 unbeaten.</h1>
       </div>
       <ol className="list-decimal space-y-1.5 pl-5 text-muted">
-        <li>Each spin names a club, a season and the position you must fill.</li>
-        <li>Pick one player from that squad. Each player can be picked once.</li>
+        <li>Each spin gives a club and a season. Pick anyone from that squad and put him in any open slot for the position he played that season.</li>
+        <li>Each player can be picked once. Once a slot is filled, later spins only offer players for the slots still open.</li>
         <li>2 club skips (same season, new club) and 2 year skips (same club, new season).</li>
         <li>Your XI plays a random season&apos;s 38 league fixtures. Draws are fine. One defeat ends the unbeaten bid. The season still plays out, so you see how far you got.</li>
       </ol>

@@ -57,7 +57,6 @@ export function buildPool(players: readonly DraftPlayer[]): DraftPool {
 }
 
 export interface Spin {
-  slotId: string;
   club: string;
   season: string;
 }
@@ -81,29 +80,29 @@ export const openSlots = (st: DraftState) => slotsOf(st).filter((x) => !st.picks
 export const isComplete = (st: DraftState) => openSlots(st).length === 0;
 const usedIds = (st: DraftState) => new Set(Object.values(st.picks).map((p) => p.id));
 
-/** Players in a club-season who can fill the slot and are not already picked (any season). */
-export function eligible(pool: DraftPool, st: DraftState, club: string, season: string, slotId: string): DraftPlayer[] {
-  const slot = slotsOf(st).find((x) => x.id === slotId);
-  if (!slot) return [];
+/** Open slots this player can fill: the slot must take the position he played that season. */
+export function slotsFor(st: DraftState, p: Pick<DraftPlayer, "group">): Slot[] {
+  return openSlots(st).filter((sl) => sl.groups.includes(p.group));
+}
+
+/** Players in a club-season who fit at least one open slot and are not already picked (any season). */
+export function eligible(pool: DraftPool, st: DraftState, club: string, season: string): DraftPlayer[] {
   const used = usedIds(st);
-  return (pool.byClubSeason.get(`${club}|${season}`) ?? []).filter((p) => slot.groups.includes(p.group) && !used.has(p.id));
+  const groups = new Set(openSlots(st).flatMap((sl) => sl.groups));
+  return (pool.byClubSeason.get(`${club}|${season}`) ?? []).filter((p) => groups.has(p.group) && !used.has(p.id));
 }
 
 const rngFor = (st: DraftState) => createRng(`${st.seed}|draft|${st.spinCount}`);
-const keyHas = (pool: DraftPool, st: DraftState, slotId: string) => (k: string) => {
+const keyHas = (pool: DraftPool, st: DraftState) => (k: string) => {
   const [club, season] = k.split("|");
-  return eligible(pool, st, club, season, slotId).length > 0;
+  return eligible(pool, st, club, season).length > 0;
 };
 
-/** Spin: a random open slot, then a random club-season (all equally likely) that has someone for it. */
+/** Spin: a random club-season (all equally likely, D18) with at least one player for an open slot. */
 export function spin(pool: DraftPool, st: DraftState): DraftState {
-  const open = openSlots(st);
-  if (!open.length || st.spin) return st;
-  const rng = rngFor(st);
-  const slot = CLASSIC_RULES.slotLocked ? pick(rng, open) : open[0];
-  const k = pick(rng, pool.clubSeasons.filter(keyHas(pool, st, slot.id)));
-  const [club, season] = k.split("|");
-  return { ...st, spin: { slotId: slot.id, club, season }, spinCount: st.spinCount + 1 };
+  if (isComplete(st) || st.spin) return st;
+  const [club, season] = pick(rngFor(st), pool.clubSeasons.filter(keyHas(pool, st))).split("|");
+  return { ...st, spin: { club, season }, spinCount: st.spinCount + 1 };
 }
 
 export function canSkipClub(pool: DraftPool, st: DraftState) {
@@ -113,30 +112,35 @@ export function canSkipSeason(pool: DraftPool, st: DraftState) {
   return !!st.spin && st.seasonSkips > 0 && seasonOptions(pool, st).length > 0;
 }
 const clubOptions = (pool: DraftPool, st: DraftState) =>
-  pool.clubSeasons.filter((k) => k.endsWith(`|${st.spin!.season}`) && !k.startsWith(`${st.spin!.club}|`)).filter(keyHas(pool, st, st.spin!.slotId));
+  pool.clubSeasons.filter((k) => k.endsWith(`|${st.spin!.season}`) && !k.startsWith(`${st.spin!.club}|`)).filter(keyHas(pool, st));
 const seasonOptions = (pool: DraftPool, st: DraftState) =>
-  pool.clubSeasons.filter((k) => k.startsWith(`${st.spin!.club}|`) && !k.endsWith(`|${st.spin!.season}`)).filter(keyHas(pool, st, st.spin!.slotId));
+  pool.clubSeasons.filter((k) => k.startsWith(`${st.spin!.club}|`) && !k.endsWith(`|${st.spin!.season}`)).filter(keyHas(pool, st));
 
-/** Club skip: same season and slot, another club. */
+/** Club skip: same season, another club. */
 export function skipClub(pool: DraftPool, st: DraftState): DraftState {
   if (!canSkipClub(pool, st)) return st;
   const [club, season] = pick(rngFor(st), clubOptions(pool, st)).split("|");
-  return { ...st, spin: { ...st.spin!, club, season }, spinCount: st.spinCount + 1, clubSkips: st.clubSkips - 1 };
+  return { ...st, spin: { club, season }, spinCount: st.spinCount + 1, clubSkips: st.clubSkips - 1 };
 }
 
-/** Season skip: same club and slot, another season. */
+/** Season skip: same club, another season. */
 export function skipSeason(pool: DraftPool, st: DraftState): DraftState {
   if (!canSkipSeason(pool, st)) return st;
   const [club, season] = pick(rngFor(st), seasonOptions(pool, st)).split("|");
-  return { ...st, spin: { ...st.spin!, club, season }, spinCount: st.spinCount + 1, seasonSkips: st.seasonSkips - 1 };
+  return { ...st, spin: { club, season }, spinCount: st.spinCount + 1, seasonSkips: st.seasonSkips - 1 };
 }
 
-/** Pick a player from the current spin into its slot. */
-export function choose(pool: DraftPool, st: DraftState, playerId: string): DraftState {
+/** Pick a player from the current spin and place him in an open slot that takes his position. */
+export function choose(pool: DraftPool, st: DraftState, playerId: string, slotId: string): DraftState {
   if (!st.spin) return st;
-  const p = eligible(pool, st, st.spin.club, st.spin.season, st.spin.slotId).find((x) => x.id === playerId);
-  if (!p) return st;
-  return { ...st, picks: { ...st.picks, [st.spin.slotId]: p }, spin: null };
+  const p = eligible(pool, st, st.spin.club, st.spin.season).find((x) => x.id === playerId);
+  if (!p || !slotsFor(st, p).some((sl) => sl.id === slotId)) return st;
+  return { ...st, picks: { ...st.picks, [slotId]: p }, spin: null };
+}
+
+/** Default slot for a player: the most specific open slot (fewest accepted positions) that fits. */
+export function defaultSlot(st: DraftState, p: Pick<DraftPlayer, "group">): Slot | undefined {
+  return [...slotsFor(st, p)].sort((a, b) => a.groups.length - b.groups.length)[0];
 }
 
 /**

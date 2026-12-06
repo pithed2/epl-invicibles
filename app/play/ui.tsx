@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { slotImpact, slotsOf, type DraftPlayer, type DraftState, type Slot } from "@/lib/engine/draft";
+import { slotImpact, slotsFor, slotsOf, type DraftPlayer, type DraftState, type Slot } from "@/lib/engine/draft";
 
 export type Info = "stats" | "iq";
 export type ClubName = (id: string) => string;
@@ -27,7 +27,7 @@ export function Button({ children, onClick, kind = "primary", disabled, classNam
 }
 
 /** The floodlit pitch with the XI taking shape. */
-export function Pitch({ draft, info, clubName, onSlot, children }: { draft: DraftState; info: Info; clubName: ClubName; onSlot?: (p: DraftPlayer) => void; children?: ReactNode }) {
+export function Pitch({ draft, info, clubName, onSlot, highlight, children }: { draft: DraftState; info: Info; clubName: ClubName; onSlot?: (p: DraftPlayer) => void; highlight?: ReadonlySet<string>; children?: ReactNode }) {
   return (
     <div className="pitch-floodlit relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-2xl ring-1 ring-black/40">
       <div className="absolute inset-4 rounded-md border-2 border-white/25" />
@@ -39,14 +39,13 @@ export function Pitch({ draft, info, clubName, onSlot, children }: { draft: Draf
         <Display className="text-sm font-semibold text-warm/70">Your XI</Display>
         <div><Display className="text-2xl font-bold text-warm">{draft.formation.replace(/-/g, "–")}</Display></div>
       </div>
-      {children ?? slotsOf(draft).map((sl) => <PitchSlot key={sl.id} sl={sl} draft={draft} info={info} clubName={clubName} onSlot={onSlot} />)}
+      {children ?? slotsOf(draft).map((sl) => <PitchSlot key={sl.id} sl={sl} draft={draft} info={info} clubName={clubName} onSlot={onSlot} active={!!highlight?.has(sl.id)} />)}
     </div>
   );
 }
 
-function PitchSlot({ sl, draft, info, clubName, onSlot }: { sl: Slot; draft: DraftState; info: Info; clubName: ClubName; onSlot?: (p: DraftPlayer) => void }) {
+function PitchSlot({ sl, draft, info, clubName, onSlot, active }: { sl: Slot; draft: DraftState; info: Info; clubName: ClubName; onSlot?: (p: DraftPlayer) => void; active: boolean }) {
   const p = draft.picks[sl.id];
-  const active = draft.spin?.slotId === sl.id;
   return (
     <div className="absolute flex w-[24%] -translate-x-1/2 -translate-y-1/2 flex-col items-center text-center" style={{ left: `${sl.x}%`, top: `${14 + sl.y * 0.8}%` }}>
       <button
@@ -69,12 +68,12 @@ function PitchSlot({ sl, draft, info, clubName, onSlot }: { sl: Slot; draft: Dra
 }
 
 /** Compact, tappable formation strip for phones. */
-export function FormationStrip({ draft, onSlot }: { draft: DraftState; onSlot: (p: DraftPlayer) => void }) {
+export function FormationStrip({ draft, onSlot, highlight }: { draft: DraftState; onSlot: (p: DraftPlayer) => void; highlight?: ReadonlySet<string> }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {slotsOf(draft).map((sl) => {
         const p = draft.picks[sl.id];
-        const active = draft.spin?.slotId === sl.id;
+        const active = !!highlight?.has(sl.id);
         return (
           <button
             key={sl.id}
@@ -94,8 +93,13 @@ export function FormationStrip({ draft, onSlot }: { draft: DraftState; onSlot: (
 }
 
 /** Player card: season numbers, what they bring, and the one decision. */
-export function PlayerCard({ p, draft, info, clubName, onDraft, onClose }: { p: DraftPlayer; draft: DraftState; info: Info; clubName: ClubName; onDraft?: () => void; onClose: () => void }) {
+export function PlayerCard({ p, draft, info, clubName, onDraft, onClose, slot, setSlot }: {
+  p: DraftPlayer; draft: DraftState; info: Info; clubName: ClubName; onDraft?: () => void; onClose: () => void;
+  slot?: string; setSlot?: (id: string) => void;
+}) {
   const impact = slotImpact(draft.formation, p);
+  // Two identical slots (both CBs, say) are one choice: show the first.
+  const fits = (onDraft ? slotsFor(draft, p) : []).filter((sl, i, all) => all.findIndex((x) => x.label === sl.label && x.groups.join() === sl.groups.join()) === i);
   const fmt = (x: number) => (Math.abs(x) < 0.05 ? "0.0" : `${x > 0 ? "+" : "−"}${Math.abs(x).toFixed(1)}`);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={onClose}>
@@ -128,8 +132,21 @@ export function PlayerCard({ p, draft, info, clubName, onDraft, onClose }: { p: 
         ) : (
           <p className="mt-4 text-sm text-muted">Football IQ: no numbers. Trust what you remember.</p>
         )}
+        {fits.length > 0 && (
+          <div className="mt-5">
+            <Display className="text-sm font-semibold text-muted">{fits.length > 1 ? "Place him in" : "Goes in"}</Display>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {fits.map((sl) => (
+                <button key={sl.id} onClick={() => setSlot?.(sl.id)}
+                  className={`rounded-lg px-3 py-1.5 font-display text-lg font-bold ${slot === sl.id ? "bg-amber text-charcoal" : "border border-line bg-panel-2 text-warm hover:border-muted"}`}>
+                  {sl.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="mt-5 flex gap-3">
-          {onDraft && <Button onClick={onDraft} className="flex-1">Draft player</Button>}
+          {onDraft && <Button onClick={onDraft} className="flex-1">Draft player{slot ? ` · ${slotsOf(draft).find((x) => x.id === slot)?.label}` : ""}</Button>}
           <Button kind="ghost" onClick={onClose} className={onDraft ? "" : "flex-1"}>{onDraft ? "Back" : "Close"}</Button>
         </div>
       </div>

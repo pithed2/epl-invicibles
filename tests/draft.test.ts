@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
-  FORMATION_IDS, buildPool, choose, eligible, isComplete, newDraft, openSlots, skipClub, skipSeason,
-  slotsOf, spin, type DraftState,
+  FORMATION_IDS, buildPool, choose, defaultSlot, eligible, isComplete, newDraft, openSlots, skipClub, skipSeason,
+  slotsFor, slotsOf, spin, type DraftState,
 } from "@/lib/engine/draft";
 import { simulateSeason } from "@/lib/engine/season";
 import { unpackHost, unpackPlayers, type GameData } from "@/lib/data/game";
@@ -15,8 +15,8 @@ function autoDraft(seed: string, formation = FORMATION_IDS[0]): DraftState {
   let st = newDraft(seed, formation);
   while (!isComplete(st)) {
     st = spin(pool, st);
-    const best = eligible(pool, st, st.spin!.club, st.spin!.season, st.spin!.slotId).sort((a, b) => b.overall - a.overall)[0];
-    st = choose(pool, st, best.id);
+    const best = eligible(pool, st, st.spin!.club, st.spin!.season).sort((a, b) => b.overall - a.overall)[0];
+    st = choose(pool, st, best.id, defaultSlot(st, best)!.id);
   }
   return st;
 }
@@ -42,10 +42,31 @@ describe("Classic draft", () => {
     expect(autoDraft("same")).toEqual(autoDraft("same"));
     expect(autoDraft("same")).not.toEqual(autoDraft("other"));
   });
-  it("spins an open slot with at least one eligible player", () => {
-    const st = spin(pool, newDraft("x", "4-3-3"));
-    expect(openSlots(st).some((s) => s.id === st.spin!.slotId)).toBe(true);
-    expect(eligible(pool, st, st.spin!.club, st.spin!.season, st.spin!.slotId).length).toBeGreaterThan(0);
+  it("offers only players who fit an open slot, and places them only in a slot for their position", () => {
+    let st = spin(pool, newDraft("x", "4-3-3"));
+    const offers = eligible(pool, st, st.spin!.club, st.spin!.season);
+    expect(offers.length).toBeGreaterThan(0);
+    const p = offers[0];
+    const wrong = openSlots(st).find((sl) => !sl.groups.includes(p.group))!;
+    expect(choose(pool, st, p.id, wrong.id)).toBe(st);
+    st = choose(pool, st, p.id, slotsFor(st, p)[0].id);
+    expect(Object.values(st.picks)).toHaveLength(1);
+  });
+  it("after the GK slot is filled, no goalkeeper is offered again", () => {
+    let st = newDraft("gk", "4-4-2");
+    while (!st.picks.gk) {
+      st = spin(pool, st);
+      const offers = eligible(pool, st, st.spin!.club, st.spin!.season);
+      const gk = offers.find((p) => p.group === "GK");
+      const p = gk ?? offers[0];
+      st = choose(pool, st, p.id, gk ? "gk" : defaultSlot(st, p)!.id);
+    }
+    for (let i = 0; i < 20 && !isComplete(st); i++) {
+      st = spin(pool, st);
+      expect(eligible(pool, st, st.spin!.club, st.spin!.season).some((p) => p.group === "GK")).toBe(false);
+      const p = eligible(pool, st, st.spin!.club, st.spin!.season)[0];
+      st = choose(pool, st, p.id, defaultSlot(st, p)!.id);
+    }
   });
   it("club skip keeps the season, season skip keeps the club, 2 of each", () => {
     let st = spin(pool, newDraft("skips", "4-4-2"));
@@ -53,7 +74,6 @@ describe("Classic draft", () => {
     st = skipClub(pool, st);
     expect(st.spin!.season).toBe(first.season);
     expect(st.spin!.club).not.toBe(first.club);
-    expect(st.spin!.slotId).toBe(first.slotId);
     const second = st.spin!;
     st = skipSeason(pool, st);
     expect(st.spin!.club).toBe(second.club);

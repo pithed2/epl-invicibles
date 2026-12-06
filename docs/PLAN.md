@@ -326,6 +326,18 @@ Built 2026-12-06 (Classic ruleset): lib/engine/{team,calibration,match,season,xi
 8. (Removed in Draft 2: no floor rule. The measured 82-0 data shows none. See Section 2.4.)
 9. Use a seeded random number generator. The same seed and squad give the same season. This is necessary for daily runs, friend challenges and replay checks.
 
+Difficulty, free slots (D19, 2026-12-06). `npm run bot-sim` now drafts with the real rules in lib/engine/draft.ts. "best" takes the highest-rated player on offer and puts him in his most specific open slot; "top3" picks at random from the 3 best. 4,000 runs each, 2 + 2 skips:
+
+| luck | best | top3 | Real Arsenal 2003-04 XI |
+|---|---|---|---|
+| 0.6 | 5.0% | 1.2% | 19% |
+| 0.7 | 2.1% | 0.6% | |
+| 0.75 | 1.4% | 0.35% | |
+| 0.8 (default) | 0.7% | 0.23% | 3% (avg 89 pts; real 90) |
+| 0.85 | 0.35% | 0.17% | |
+
+Earlier (superseded) slot-locked result, kept for reference:
+
 Difficulty (2026-12-06, Andy: target about 1% or below). Measured with `npm run bot-sim`: a bot that takes the highest-rated player on each spin ("best"), and a weaker bot that takes a random one of the 3 best ("top3"). 5,000-10,000 runs each, club + season spins, 2 + 2 skips, new ratings:
 
 | Setting | best | top3 |
@@ -495,9 +507,10 @@ Phases 1 to 4 give a playable game. Do these first.
 | D13 | Should players from other eras get a penalty in the host season? | DECIDED 2026-12-06: no penalty (82-0 rule). Maybe a later mode. |
 | D14 | Data for on/off: epldata (1992-2018, MIT) plus a Since92Stats extract for 2018-2026? | DECIDED 2026-12-06: yes. epldata for 1992-2018; Andy asks Since92Stats for 2018-19 onward. Detail stats dropped in v1. |
 | D15 | Defender ratings for seasons with totals only (no on/off)? | DECIDED 2026-12-06: keep 50/50 where on/off exists; totals-only seasons use the team record only (see Section 4). |
-| D16 | Hit the ~1% target through the draft or more luck? | DECIDED 2026-12-06: slot-locked spins (each spin names the slot to fill), luck 0.6. Best-pick bot 0.5%. |
+| D16 | Hit the ~1% target through the draft or more luck? | SUPERSEDED by D19 (2026-12-06). Was: slot-locked spins, luck 0.6. |
 | D17 | Skips per draft? | DECIDED 2026-12-06: 2 club skips + 2 season skips. |
 | D18 | Spin weighting? | DECIDED 2026-12-06: every real club-season equally likely (not every club). |
+| D19 | Slot choice | DECIDED by Andy 2026-12-06: free slots. A spin offers the club-season roster; the player goes in any open slot that takes the position he played that season. luck 0.8 to keep the best-pick bot near 1%. |
 
 ## 11. Sources
 
