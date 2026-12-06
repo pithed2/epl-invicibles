@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import {
+  FORMATION_IDS, buildPool, choose, eligible, isComplete, newDraft, openSlots, skipClub, skipSeason,
+  slotsOf, spin, type DraftState,
+} from "@/lib/engine/draft";
+import { simulateSeason } from "@/lib/engine/season";
+import { unpackHost, unpackPlayers, type GameData } from "@/lib/data/game";
+
+const data = JSON.parse(readFileSync(path.resolve(__dirname, "../public/data/game.json"), "utf8")) as GameData;
+const pool = buildPool(unpackPlayers(data));
+
+function autoDraft(seed: string, formation = FORMATION_IDS[0]): DraftState {
+  let st = newDraft(seed, formation);
+  while (!isComplete(st)) {
+    st = spin(pool, st);
+    const best = eligible(pool, st, st.spin!.club, st.spin!.season, st.spin!.slotId).sort((a, b) => b.overall - a.overall)[0];
+    st = choose(pool, st, best.id);
+  }
+  return st;
+}
+
+describe("game data", () => {
+  it("has every rated player-season and 23 host seasons", () => {
+    expect(data.players.length).toBeGreaterThan(8000);
+    expect(data.hosts).toHaveLength(23);
+    expect(data.hosts.every((h) => h.matches.length === 380)).toBe(true);
+  });
+});
+
+describe("Classic draft", () => {
+  it("fills all 11 slots in every formation with fitting, unique players", () => {
+    for (const f of FORMATION_IDS) {
+      const st = autoDraft(`f-${f}`, f);
+      const picks = slotsOf(st).map((sl) => ({ sl, p: st.picks[sl.id] }));
+      expect(picks.every(({ sl, p }) => p && sl.groups.includes(p.group))).toBe(true);
+      expect(new Set(picks.map(({ p }) => p.id)).size).toBe(11);
+    }
+  });
+  it("is the same for the same seed", () => {
+    expect(autoDraft("same")).toEqual(autoDraft("same"));
+    expect(autoDraft("same")).not.toEqual(autoDraft("other"));
+  });
+  it("spins an open slot with at least one eligible player", () => {
+    const st = spin(pool, newDraft("x", "4-3-3"));
+    expect(openSlots(st).some((s) => s.id === st.spin!.slotId)).toBe(true);
+    expect(eligible(pool, st, st.spin!.club, st.spin!.season, st.spin!.slotId).length).toBeGreaterThan(0);
+  });
+  it("club skip keeps the season, season skip keeps the club, 2 of each", () => {
+    let st = spin(pool, newDraft("skips", "4-4-2"));
+    const first = st.spin!;
+    st = skipClub(pool, st);
+    expect(st.spin!.season).toBe(first.season);
+    expect(st.spin!.club).not.toBe(first.club);
+    expect(st.spin!.slotId).toBe(first.slotId);
+    const second = st.spin!;
+    st = skipSeason(pool, st);
+    expect(st.spin!.club).toBe(second.club);
+    expect(st.spin!.season).not.toBe(second.season);
+    st = skipClub(pool, skipSeason(pool, st));
+    expect([st.clubSkips, st.seasonSkips]).toEqual([0, 0]);
+    expect(skipClub(pool, st)).toBe(st);
+  });
+  it("a drafted XI plays a 38-match host season", () => {
+    const st = autoDraft("play");
+    const r = simulateSeason({ xi: slotsOf(st).map((sl) => ({ rating: st.picks[sl.id] })), host: unpackHost(data.hosts[8]), seed: st.seed });
+    expect(r.matches).toHaveLength(38);
+  });
+});

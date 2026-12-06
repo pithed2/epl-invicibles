@@ -1,0 +1,247 @@
+[
+ {
+  "id": "afc-bournemouth",
+  "name": "AFC Bournemouth",
+  "epldata": "Bournemouth"
+ },
+ {
+  "id": "arsenal",
+  "name": "Arsenal",
+  "epldata": "Arsenal"
+ },
+ {
+  "id": "aston-villa",
+  "name": "Aston Villa",
+  "epldata": "Aston Villa"
+ },
+ {
+  "id": "barnsley",
+  "name": "Barnsley",
+  "epldata": "Barnsley"
+ },
+ {
+  "id": "birmingham-city",
+  "name": "Birmingham City",
+  "epldata": "Birmingham C"
+ },
+ {
+  "id": "blackburn-rovers",
+  "name": "Blackburn Rovers",
+  "epldata": "Blackburn"
+ },
+ {
+  "id": "blackpool",
+  "name": "Blackpool",
+  "epldata": "Blackpool"
+ },
+ {
+  "id": "bolton-wanderers",
+  "name": "Bolton Wanderers",
+  "epldata": "Bolton"
+ },
+ {
+  "id": "bradford-city",
+  "name": "Bradford City",
+  "epldata": "Bradford C"
+ },
+ {
+  "id": "brighton--hove-albion",
+  "name": "Brighton & Hove Albion",
+  "epldata": "Brighton"
+ },
+ {
+  "id": "burnley",
+  "name": "Burnley",
+  "epldata": "Burnley"
+ },
+ {
+  "id": "cardiff-city",
+  "name": "Cardiff City",
+  "epldata": "Cardiff C"
+ },
+ {
+  "id": "charlton-athletic",
+  "name": "Charlton Athletic",
+  "epldata": "Charlton"
+ },
+ {
+  "id": "chelsea",
+  "name": "Chelsea",
+  "epldata": "Chelsea"
+ },
+ {
+  "id": "coventry-city",
+  "name": "Coventry City",
+  "epldata": "Coventry C"
+ },
+ {
+  "id": "crystal-palace",
+  "name": "Crystal Palace",
+  "epldata": "Crystal P"
+ },
+ {
+  "id": "derby-county",
+  "name": "Derby County",
+  "epldata": "Derby Co."
+ },
+ {
+  "id": "everton",
+  "name": "Everton",
+  "epldata": "Everton"
+ },
+ {
+  "id": "fulham",
+  "name": "Fulham",
+  "epldata": "Fulham"
+ },
+ {
+  "id": "huddersfield-town",
+  "name": "Huddersfield Town",
+  "epldata": "Huddersfield"
+ },
+ {
+  "id": "hull-city",
+  "name": "Hull City",
+  "epldata": "Hull C"
+ },
+ {
+  "id": "ipswich-town",
+  "name": "Ipswich Town",
+  "epldata": "Ipswich T"
+ },
+ {
+  "id": "leeds-united",
+  "name": "Leeds United",
+  "epldata": "Leeds U"
+ },
+ {
+  "id": "leicester-city",
+  "name": "Leicester City",
+  "epldata": "Leicester C"
+ },
+ {
+  "id": "liverpool",
+  "name": "Liverpool",
+  "epldata": "Liverpool"
+ },
+ {
+  "id": "manchester-city",
+  "name": "Manchester City",
+  "epldata": "Man. City"
+ },
+ {
+  "id": "manchester-united",
+  "name": "Manchester United",
+  "epldata": "Man. Utd."
+ },
+ {
+  "id": "middlesbrough",
+  "name": "Middlesbrough",
+  "epldata": "Middlesbro"
+ },
+ {
+  "id": "newcastle-united",
+  "name": "Newcastle United",
+  "epldata": "Newcastle U"
+ },
+ {
+  "id": "norwich-city",
+  "name": "Norwich City",
+  "epldata": "Norwich C"
+ },
+ {
+  "id": "nottingham-forest",
+  "name": "Nottingham Forest",
+  "epldata": "Nottm Forest"
+ },
+ {
+  "id": "oldham-athletic",
+  "name": "Oldham Athletic",
+  "epldata": "Oldham"
+ },
+ {
+  "id": "portsmouth",
+  "name": "Portsmouth",
+  "epldata": "Portsmouth"
+ },
+ {
+  "id": "queens-park-rangers",
+  "name": "Queens Park Rangers",
+  "epldata": "QPR"
+ },
+ {
+  "id": "reading",
+  "name": "Reading",
+  "epldata": "Reading"
+ },
+ {
+  "id": "sheffield-united",
+  "name": "Sheffield United",
+  "epldata": "Sheff. Utd."
+ },
+ {
+  "id": "sheffield-wednesday",
+  "name": "Sheffield Wednesday",
+  "epldata": "Sheff. Wed."
+ },
+ {
+  "id": "southampton",
+  "name": "Southampton",
+  "epldata": "Southampton"
+ },
+ {
+  "id": "stoke-city",
+  "name": "Stoke City",
+  "epldata": "Stoke C"
+ },
+ {
+  "id": "sunderland",
+  "name": "Sunderland",
+  "epldata": "Sunderland"
+ },
+ {
+  "id": "swansea-city",
+  "name": "Swansea City",
+  "epldata": "Swansea"
+ },
+ {
+  "id": "swindon-town",
+  "name": "Swindon Town",
+  "epldata": "Swindon T"
+ },
+ {
+  "id": "tottenham-hotspur",
+  "name": "Tottenham Hotspur",
+  "epldata": "Tottenham H"
+ },
+ {
+  "id": "watford",
+  "name": "Watford",
+  "epldata": "Watford"
+ },
+ {
+  "id": "west-bromwich-albion",
+  "name": "West Bromwich Albion",
+  "epldata": "West Brom"
+ },
+ {
+  "id": "west-ham-united",
+  "name": "West Ham United",
+  "epldata": "West Ham U"
+ },
+ {
+  "id": "wigan-athletic",
+  "name": "Wigan Athletic",
+  "epldata": "Wigan Ath."
+ },
+ {
+  "id": "wimbledon",
+  "name": "Wimbledon",
+  "epldata": "Wimbledon"
+ },
+ {
+  "id": "wolverhampton-wanderers",
+  "name": "Wolverhampton Wanderers",
+  "epldata": "Wolves"
+ }
+]
