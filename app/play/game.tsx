@@ -100,12 +100,18 @@ function Setup(props: { formation: FormationId; setFormation: (f: FormationId) =
         <Display className="text-sm font-semibold text-amber">Classic</Display>
         <h1 className="font-display text-5xl font-bold uppercase leading-none tracking-wide sm:text-6xl">Draft an XI. Go 38 unbeaten.</h1>
       </div>
-      <ol className="list-decimal space-y-1.5 pl-5 text-muted">
-        <li>Each spin gives a club and a season. Pick anyone from that squad and put him in any open slot for the position he played that season.</li>
-        <li>Each player can be picked once. Once a slot is filled, later spins only offer players for the slots still open.</li>
-        <li>2 club skips (same season, new club) and 2 year skips (same club, new season).</li>
-        <li>Your XI plays a random season&apos;s 38 league fixtures. Draws are fine. One defeat ends the unbeaten bid. The season still plays out, so you see how far you got.</li>
-      </ol>
+      <details className="group rounded-xl border border-line bg-panel px-4 py-3">
+        <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg font-semibold uppercase tracking-wide text-warm">
+          How to play
+          <span className="text-amber transition group-open:rotate-45" aria-hidden>+</span>
+        </summary>
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-muted">
+          <li>Each spin gives a club and a season. Pick anyone from that squad and put him in any open slot for the position he played that season.</li>
+          <li>Each player can be picked once. Once a slot is filled, later spins only offer players for the slots still open.</li>
+          <li>2 club skips (same season, new club) and 2 year skips (same club, new season).</li>
+          <li>Your XI plays a random season&apos;s 38 league fixtures. Draws are fine. One defeat ends the unbeaten bid. The season still plays out, so you see how far you got.</li>
+        </ol>
+      </details>
       <div className="flex flex-col gap-2">
         <Display className="text-sm font-semibold text-muted">Formation</Display>
         <div className="flex flex-wrap gap-2">

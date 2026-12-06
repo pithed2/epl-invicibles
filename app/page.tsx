@@ -20,9 +20,11 @@ export default function Home() {
       </Link>
       <p className="text-sm text-muted">Full Season mode, accounts and leaderboards are coming.</p>
 
-      <footer className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-muted">
-        <h2 className="mb-1 font-display text-sm font-semibold uppercase tracking-wide text-warm">Data</h2>
-        <ul className="flex flex-col gap-1">
+      <details className="group mt-6 text-xs leading-relaxed text-muted">
+        <summary className="cursor-pointer list-none font-display text-sm font-semibold uppercase tracking-wide hover:text-warm">
+          Data credits <span className="text-amber group-open:hidden" aria-hidden>+</span>
+        </summary>
+        <ul className="mt-2 flex flex-col gap-1">
           <li>
             <span className="text-warm">1992–93 to 2017–18:</span> match and player stats from{" "}
             <A href="https://github.com/pssguy/epldata">epldata</A> by Andrew Clark (MIT). Scores checked against the{" "}
@@ -39,7 +41,7 @@ export default function Home() {
           </li>
           <li>Ratings are our own, worked out from these stats. Not affiliated with the Premier League or any club.</li>
         </ul>
-      </footer>
+      </details>
     </main>
   );
 }

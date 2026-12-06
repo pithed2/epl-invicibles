@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   canSkipClub, canSkipSeason, choose, defaultSlot, eligible, isComplete, openSlots, roster, skipClub, skipSeason, slotsFor, slotsOf, spin,
   type DraftPlayer, type DraftPool, type DraftState,
@@ -29,6 +29,11 @@ export function DraftRoom({ pool, draft, setDraft, info, clubName, host, onKickO
     setCard(null);
   };
   const viewPicked = (p: DraftPlayer) => setCard({ p, draftable: false });
+
+  // Each new spin starts at the top, so the club and season are the first thing you see,
+  // not the middle of the last roster.
+  const spinKey = `${draft.spinCount}|${draft.spin?.club}|${draft.spin?.season}`;
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [spinKey]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
