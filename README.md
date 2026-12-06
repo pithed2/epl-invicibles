@@ -14,9 +14,9 @@ The draft and the season simulation run fully in the browser. They read `public/
 
 What Classic is today:
 
-- Players: every Premier League player-season from 1992-93 to 2017-18 with 900+ minutes (data: epldata, see [DATA_CREDITS.md](DATA_CREDITS.md)). 2018-19 onward is not in yet.
+- Players: every Premier League player-season from 1992-93 to 2025-26 with 900+ minutes. 1992-93 to 2017-18 come from epldata (with lineups); 2018-19 on come from FBref season totals, so those ratings use the team record for defending and winning (D15). See [DATA_CREDITS.md](DATA_CREDITS.md).
 - Each spin gives a club and a season. Pick anyone from that squad and place him in any open slot for the position he played that season. 2 club skips and 2 year skips.
-- Your XI takes the champion's place in a random host season (1995-96 to 2017-18) and plays its 38 fixtures. Draws are fine. One defeat ends the unbeaten bid; the season still plays out.
+- Your XI takes the champion's place in a random host season (1995-96 to 2025-26) and plays its 38 fixtures. Draws are fine. One defeat ends the unbeaten bid; the season still plays out.
 - A challenge link (`/play?seed=...&f=4-3-3`) gives a friend the same seed, formation and host season.
 
 Not built yet: Full Season (cups, bench, fatigue), accounts, saved runs and leaderboards. Those use Supabase.

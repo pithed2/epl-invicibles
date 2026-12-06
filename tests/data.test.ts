@@ -7,11 +7,16 @@ const dir = path.resolve(__dirname, "../data/epl/seasons");
 const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
 const load = (f: string) => JSON.parse(readFileSync(path.join(dir, f), "utf8")) as SeasonFile;
 
-describe("epldata season files", () => {
-  it("has 26 seasons, 1992-93 to 2017-18", () => {
-    expect(files.length).toBe(26);
+describe("season files", () => {
+  it("has 34 seasons: epldata 1992-93 to 2017-18, FBref totals 2018-19 to 2025-26", () => {
+    expect(files.length).toBe(34);
     expect(files[0]).toBe("1992-93.json");
-    expect(files.at(-1)).toBe("2017-18.json");
+    expect(files.at(-1)).toBe("2025-26.json");
+    for (const f of files) {
+      const s = load(f);
+      expect(s.source).toBe(s.season < "2018-19" ? "epldata" : "fbref");
+      expect(s.hasOnOff === false).toBe(s.source === "fbref"); // D15: totals-only seasons rate from the team record
+    }
   });
 
   it.each(files)("%s: every club plays every other club home and away", (f) => {
@@ -50,5 +55,26 @@ describe("epldata season files", () => {
     expect(henry).toBeDefined();
     const salah = load("2017-18.json").players.find((p) => p.club === "liverpool" && p.goals === 32);
     expect(salah).toBeDefined();
+    // FBref seasons keep the epldata id of players who were already in the league.
+    expect(load("2018-19.json").players.find((p) => p.id === "SALAHM")?.goals).toBe(22);
+    expect(load("2017-18.json").players.find((p) => p.id === "KANEH")?.goals).toBe(30);
+    expect(load("2018-19.json").players.find((p) => p.id === "KANEH")?.goals).toBe(17);
+  });
+
+  it("FBref seasons: real champions, and players' goals never exceed their club's", () => {
+    const champs: Record<string, [string, number]> = {
+      "2018-19": ["manchester-city", 98], "2019-20": ["liverpool", 99], "2020-21": ["manchester-city", 86],
+      "2021-22": ["manchester-city", 93], "2022-23": ["manchester-city", 89], "2023-24": ["manchester-city", 91],
+      "2024-25": ["liverpool", 84],
+    };
+    for (const [season, [id, pts]] of Object.entries(champs)) expect(load(`${season}.json`).clubs[0]).toMatchObject({ id, pts });
+    for (const f of files.filter((f) => f >= "2018-19")) {
+      const s = load(f);
+      for (const c of s.clubs) {
+        const goals = s.players.filter((p) => p.club === c.id).reduce((t, p) => t + p.goals, 0);
+        expect(c.gf - goals).toBeGreaterThanOrEqual(0); // the gap is own goals
+        expect(c.gf - goals).toBeLessThanOrEqual(8);
+      }
+    }
   });
 });

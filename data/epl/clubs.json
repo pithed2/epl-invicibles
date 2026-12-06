@@ -45,6 +45,11 @@
   "epldata": "Bradford C"
  },
  {
+  "id": "brentford",
+  "name": "Brentford",
+  "fbref": true
+ },
+ {
   "id": "brighton--hove-albion",
   "name": "Brighton & Hove Albion",
   "epldata": "Brighton"
@@ -123,6 +128,11 @@
   "id": "liverpool",
   "name": "Liverpool",
   "epldata": "Liverpool"
+ },
+ {
+  "id": "luton-town",
+  "name": "Luton Town",
+  "fbref": true
  },
  {
   "id": "manchester-city",

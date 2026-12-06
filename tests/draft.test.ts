@@ -22,9 +22,9 @@ function autoDraft(seed: string, formation = FORMATION_IDS[0]): DraftState {
 }
 
 describe("game data", () => {
-  it("has every rated player-season and 23 host seasons", () => {
+  it("has every rated player-season and 31 host seasons (1995-96 to 2025-26)", () => {
     expect(data.players.length).toBeGreaterThan(8000);
-    expect(data.hosts).toHaveLength(23);
+    expect(data.hosts).toHaveLength(31);
     expect(data.hosts.every((h) => h.matches.length === 380)).toBe(true);
   });
 });

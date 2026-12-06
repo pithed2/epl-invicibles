@@ -52,7 +52,7 @@ export const RATING_CONFIG = {
 export interface PositionInfo {
   group: Group;
   detail: string | null;
-  source: "transfermarkt" | "epldata" | "manual";
+  source: "transfermarkt" | "epldata" | "fbref" | "manual";
 }
 
 export interface PlayerRating {

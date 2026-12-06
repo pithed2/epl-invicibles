@@ -25,3 +25,13 @@ License: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/legalcode
 ## Detailed positions
 
 From the Premier League squad files in https://github.com/Samoilov2004/premier_league_dataset (also on Kaggle as samoilovmikhail/all-premier-league-team-and-players-1992-2024). Those files were collected from Transfermarkt (https://www.transfermarkt.com). We use only each player's position, matched to epldata by name and birth date (`scripts/positions/build.py`).
+
+## FBref (2018-19 to 2025-26)
+
+Player season totals (minutes, apps, starts, goals, penalties, assists, cards) from the FBref "Player Standard Stats" table for each Premier League season, exported by hand to `data/fbref/*.csv`. Source: https://fbref.com (Sports Reference LLC). Converted by `scripts/fbref/convert.py`.
+
+## openfootball (2018-19 to 2025-26)
+
+Match results from https://github.com/openfootball/football.json. License: CC0 1.0 (public domain dedication).
+
+Positions for players new since 2018-19 come from the same Transfermarkt squad files (above), matched by surname and birth year within the season.

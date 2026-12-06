@@ -1,5 +1,6 @@
 // Shape of the generated season files in data/epl/seasons/*.json.
-// Produced by scripts/epldata/convert.py. Do not edit the JSON by hand.
+// Produced by scripts/epldata/convert.py (1992-93 to 2017-18) and scripts/fbref/convert.py
+// (2018-19 on). Do not edit the JSON by hand.
 
 export type BroadPosition = "GK" | "DF" | "MF" | "FW" | "";
 
@@ -50,7 +51,7 @@ export interface PlayerSeason {
 
 export interface SeasonFile {
   season: string; // "1995-96"
-  source: "epldata";
+  source: "epldata" | "fbref"; // fbref: 2018-19 on, season totals from FBref exports (scripts/fbref/convert.py)
   /** false when the source has season totals only (no lineups), so onGF/onGA/ptsInStarts are not real.
    * Ratings then use the team record only (D15). Missing = true. */
   hasOnOff?: boolean;

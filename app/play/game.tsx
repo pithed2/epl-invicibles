@@ -47,7 +47,7 @@ export default function Game() {
   const toResults = useCallback(() => setPhase("result"), []);
 
   if (error) return <p className="text-loss">Could not load game data: {error}</p>;
-  if (!loaded) return <Shell right="Loading"><p className="text-muted">Loading 26 seasons of players...</p></Shell>;
+  if (!loaded) return <Shell right="Loading"><p className="text-muted">Loading 34 seasons of players...</p></Shell>;
 
   const { data, pool, hosts } = loaded;
   const clubName = (id: string) => data.clubs[id] ?? id;
