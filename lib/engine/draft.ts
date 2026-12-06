@@ -4,6 +4,7 @@
 import type { Group } from "./ratings";
 import { createRng, pick } from "./rng.ts";
 import { CLASSIC_RULES } from "./rules.ts";
+import { GK_DEFENCE_MULTIPLIER, SPLIT } from "./team.ts";
 
 export interface DraftPlayer {
   id: string;
@@ -136,4 +137,17 @@ export function choose(pool: DraftPool, st: DraftState, playerId: string): Draft
   const p = eligible(pool, st, st.spin.club, st.spin.season, st.spin.slotId).find((x) => x.id === playerId);
   if (!p) return st;
   return { ...st, picks: { ...st.picks, [st.spin.slotId]: p }, spin: null };
+}
+
+/**
+ * What a player adds to the XI's Attack and Defence compared with an average (70) player
+ * in that slot, on the team-strength scale (lib/engine/team.ts). Shown on the player card.
+ */
+export function slotImpact(formation: FormationId, player: Pick<DraftPlayer, "group" | "overall">) {
+  const slots = FORMATIONS[formation];
+  const defW = (g: Group) => SPLIT[g].def * (g === "GK" ? GK_DEFENCE_MULTIPLIER : 1);
+  const attTotal = slots.reduce((t, sl) => t + SPLIT[sl.groups[0]].att, 0);
+  const defTotal = slots.reduce((t, sl) => t + defW(sl.groups[0]), 0);
+  const diff = player.overall - 70;
+  return { attack: (diff * SPLIT[player.group].att) / attTotal, defence: (diff * defW(player.group)) / defTotal };
 }
