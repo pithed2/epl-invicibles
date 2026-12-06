@@ -67,31 +67,6 @@ function PitchSlot({ sl, draft, info, clubName, onSlot, active }: { sl: Slot; dr
   );
 }
 
-/** Compact, tappable formation strip for phones. */
-export function FormationStrip({ draft, onSlot, highlight }: { draft: DraftState; onSlot: (p: DraftPlayer) => void; highlight?: ReadonlySet<string> }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {slotsOf(draft).map((sl) => {
-        const p = draft.picks[sl.id];
-        const active = !!highlight?.has(sl.id);
-        return (
-          <button
-            key={sl.id}
-            disabled={!p}
-            onClick={() => p && onSlot(p)}
-            className={`flex min-w-0 items-center gap-1 rounded-md px-2 py-1 text-xs ${
-              p ? "bg-pitch text-warm" : active ? "bg-amber font-semibold text-charcoal" : "border border-dashed border-line text-muted"
-            }`}
-          >
-            <span className="font-display font-bold">{sl.label}</span>
-            {p && <span className="truncate">{surname(p.name)}</span>}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Player card: season numbers, what they bring, and the one decision. */
 export function PlayerCard({ p, draft, info, clubName, onDraft, onClose, slot, setSlot }: {
   p: DraftPlayer; draft: DraftState; info: Info; clubName: ClubName; onDraft?: () => void; onClose: () => void;
@@ -150,6 +125,36 @@ export function PlayerCard({ p, draft, info, clubName, onDraft, onClose, slot, s
           <Button kind="ghost" onClick={onClose} className={onDraft ? "" : "flex-1"}>{onDraft ? "Back" : "Close"}</Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Phones: a slim floodlit mini-pitch that stays at the top while you scroll the roster. */
+export function MiniPitch({ draft, onSlot, highlight }: { draft: DraftState; onSlot: (p: DraftPlayer) => void; highlight?: ReadonlySet<string> }) {
+  const rows = new Map<number, Slot[]>();
+  for (const sl of slotsOf(draft)) {
+    const band = sl.y < 30 ? 0 : sl.y < 45 ? 1 : sl.y < 66 ? 2 : sl.y < 85 ? 3 : 4; // attack -> goal
+    rows.set(band, [...(rows.get(band) ?? []), sl]);
+  }
+  return (
+    <div className="pitch-floodlit flex flex-col gap-1 rounded-xl px-2 py-2 shadow-lg ring-1 ring-black/40">
+      {[...rows.entries()].sort((a, b) => a[0] - b[0]).map(([band, slots]) => (
+        <div key={band} className="flex justify-center gap-1">
+          {[...slots].sort((a, b) => a.x - b.x).map((sl) => {
+            const p = draft.picks[sl.id];
+            const active = !!highlight?.has(sl.id);
+            return (
+              <button key={sl.id} disabled={!p} onClick={() => p && onSlot(p)}
+                className={`flex min-w-0 max-w-[25%] flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[11px] leading-none ${
+                  p ? "bg-warm text-pitch-deep" : active ? "bg-amber font-semibold text-charcoal" : "border border-dashed border-warm/40 text-warm/70"
+                }`}>
+                <span className="font-display font-bold">{sl.label}</span>
+                {p && <span className="truncate font-semibold">{surname(p.name)}</span>}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

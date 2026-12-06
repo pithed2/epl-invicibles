@@ -92,6 +92,18 @@ export function eligible(pool: DraftPool, st: DraftState, club: string, season: 
   return (pool.byClubSeason.get(`${club}|${season}`) ?? []).filter((p) => groups.has(p.group) && !used.has(p.id));
 }
 
+export type Unavailable = "position-filled" | "already-picked";
+
+/** The whole club-season roster, with why a player can't be drafted (null = he can). */
+export function roster(pool: DraftPool, st: DraftState, club: string, season: string): { player: DraftPlayer; unavailable: Unavailable | null }[] {
+  const used = usedIds(st);
+  const groups = new Set(openSlots(st).flatMap((sl) => sl.groups));
+  return (pool.byClubSeason.get(`${club}|${season}`) ?? []).map((p) => ({
+    player: p,
+    unavailable: used.has(p.id) ? "already-picked" : groups.has(p.group) ? null : "position-filled",
+  }));
+}
+
 const rngFor = (st: DraftState) => createRng(`${st.seed}|draft|${st.spinCount}`);
 const keyHas = (pool: DraftPool, st: DraftState) => (k: string) => {
   const [club, season] = k.split("|");

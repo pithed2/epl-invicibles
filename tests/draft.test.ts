@@ -88,3 +88,17 @@ describe("Classic draft", () => {
     expect(r.matches).toHaveLength(38);
   });
 });
+
+describe("roster view", () => {
+  it("lists the whole squad and marks filled positions and picked players as unavailable", async () => {
+    const { roster } = await import("@/lib/engine/draft");
+    let st = spin(pool, newDraft("roster", "4-4-2"));
+    const all = roster(pool, st, st.spin!.club, st.spin!.season);
+    expect(all.every((r) => r.unavailable === null)).toBe(true);
+    const p = all[0].player;
+    st = choose(pool, st, p.id, defaultSlot(st, p)!.id);
+    const again = roster(pool, st, p.club, p.season);
+    expect(again.find((r) => r.player.id === p.id)!.unavailable).toBe("already-picked");
+    expect(again.length).toBe(all.length);
+  });
+});
