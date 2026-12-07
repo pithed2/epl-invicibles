@@ -63,6 +63,7 @@ export default function Game() {
   }
 
   const host = hostFor(hosts, draft.seed);
+  const hostPlayers = [...pool.byClubSeason].filter(([k]) => k.endsWith(`|${host.season}`)).flatMap(([, ps]) => ps);
   const picked = Object.keys(draft.picks).length;
   const kickOff = () => {
     setResult(simulateSeason({ xi: slotsOf(draft).map((sl) => ({ rating: draft.picks[sl.id] })), host, seed: draft.seed }));
@@ -73,7 +74,7 @@ export default function Game() {
     <Shell right={phase === "draft" ? `Classic · ${picked} of 11 picked` : `Classic · ${host.season.replace("-", "–")} season`} onHome={restart}>
       {phase === "draft" && <DraftRoom pool={pool} draft={draft} setDraft={setDraft} info={info} clubName={clubName} host={host} onKickOff={kickOff} />}
       {phase === "season" && result && <SeasonTicker result={result} host={host} clubName={clubName} onDone={toResults} />}
-      {phase === "result" && result && <Scorecard result={result} draft={draft} host={host} clubName={clubName} info={info} onAgain={restart} />}
+      {phase === "result" && result && <Scorecard result={result} draft={draft} host={host} hostPlayers={hostPlayers} clubName={clubName} info={info} onAgain={restart} />}
     </Shell>
   );
 }

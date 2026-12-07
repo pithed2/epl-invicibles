@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { slotsOf, type DraftState } from "@/lib/engine/draft";
+import { slotsOf, type DraftPlayer, type DraftState } from "@/lib/engine/draft";
 import type { HostSeason, SeasonResult } from "@/lib/engine/season";
+import { ChampionCheck, SeasonRecap } from "./recap";
 import { recordRun, type Progress } from "./progress";
 import { longestUnbeaten, outcome } from "./season";
 import { Button, Display, seasonLabel, surname, type ClubName, type Info } from "./ui";
 
-export function Scorecard({ result, draft, host, clubName, info, onAgain }: {
-  result: SeasonResult; draft: DraftState; host: HostSeason; clubName: ClubName; info: Info; onAgain: () => void;
+export function Scorecard({ result, draft, host, hostPlayers, clubName, info, onAgain }: {
+  result: SeasonResult; draft: DraftState; host: HostSeason; hostPlayers: readonly DraftPlayer[]; clubName: ClubName; info: Info; onAgain: () => void;
 }) {
   const opening = result.firstLoss ? result.firstLoss - 1 : result.matches.length;
   // The scorecard only renders after a played season, never on the server, so localStorage is there.
@@ -48,6 +49,8 @@ export function Scorecard({ result, draft, host, clubName, info, onAgain }: {
           {longest > opening && <Stat label="Longest run, any point" value={longest} />}
         </dl>
 
+        <ChampionCheck result={result} host={host} clubName={clubName} />
+
         <ol className="grid grid-cols-2 gap-x-4 gap-y-1 border-t border-line px-5 py-4 text-sm sm:grid-cols-4 sm:px-8">
           {slotsOf(draft).map((sl) => {
             const p = draft.picks[sl.id];
@@ -65,6 +68,8 @@ export function Scorecard({ result, draft, host, clubName, info, onAgain }: {
         <Button onClick={onAgain} className="sm:self-start">Draft again</Button>
         <Challenge draft={draft} info={info} host={host} />
       </div>
+
+      <SeasonRecap result={result} draft={draft} host={host} hostPlayers={hostPlayers} clubName={clubName} />
 
       <section>
         <Display className="text-sm font-semibold text-muted">All 38 matches</Display>

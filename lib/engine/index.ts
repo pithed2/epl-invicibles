@@ -10,3 +10,4 @@ export * from "./match";
 export * from "./season";
 export * from "./rules";
 export * from "./draft";
+export * from "./recap";
